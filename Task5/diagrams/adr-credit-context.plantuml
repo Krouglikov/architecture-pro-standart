@@ -1,0 +1,26 @@
+' Диаграмма контекста (C4) для процесса открытия кредитов
+
+@startuml
+
+!include /templates/C4.puml
+!include /templates/C4_Context.puml
+
+Title  Диаграмма контекста (C4) для процесса открытия кредитов
+
+System_Boundary(bank, "Банк 'Стандарт'") {
+    System(standart, "IT-cистема банка")
+}
+System_Boundary(telecom, "Телеком-оператор") {
+    System_Ext(telecom_app, "Система телеком-оператора")
+}
+System_Boundary(bki, "Бюро кредитных историй") {
+    System_Ext(bki_app, "Система БКИ")
+}
+Person(client, "Клиент банка")
+
+Rel(client, standart, "Просматривает доступные кредиты, подает заявку на кредит")
+Rel_Right(standart, telecom_app, "Направляет СМС-коды, СМС-оповещения")
+Rel(telecom_app, client, "Передает СМС-коды, СМС-оповещения")
+Rel(standart, bki_app, "Запрашивает сведения о кредитной истории клиента")
+
+@enduml
