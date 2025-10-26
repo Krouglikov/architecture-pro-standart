@@ -1,0 +1,50 @@
+' Диаграмма контейнеров (C4) для предоставления сведений о ставках по депозитам
+
+@startuml
+
+!include /templates/C4.puml
+!include /templates/C4_Context.puml
+!include /templates/C4_Container.puml
+
+Title Диаграмма контейнеров (C4) для предоставления сведений о ставках по депозитам
+
+System_Boundary(standart, "IT-cистема банка") {
+    Container(call_center, "Система кол-центра", "платформа подрядчика. CRM. React.js, Java Spring Boot, PostgreSQL")
+    Boundary(internet_bank, "Интернет-банк") {
+        Container(gateway, "API-шлюз")
+        Container(deposit_service, "Микросервис депозитов", "ASP.NET MVC 4.5, MS SQL")
+        Container(cache, "Кэш интернет-банка")
+    }
+    ContainerQueue(kafka, "Очередь сообщений", "Apache Kafka")
+    Container(abs, "АБС", "Delphi, Oracle. Основная логика на PL-SQL")
+    ContainerDb(abs_db, "Ведущая БД АБС", "Oracle. Основная логика АБС")
+    ContainerDb(abs_db_2, "Ведомая БД АБС", "Oracle")
+}
+Person(client, "Клиент банка")
+Container_Ext(email, "Почтовый сервис", "SMTP")
+Container_Ext(partner_call_center, "Система партнерского кол-центра", "внешняя система")
+
+' Внешние взаимодействия
+Rel(client, call_center,  "запрашивает консультацию", "по телефону")
+Rel(client, partner_call_center,  "запрашивает консультацию", "по телефону")
+Rel(call_center, client, "консультирует", "по телефону")
+Rel(partner_call_center, client, "консультирует", "по телефону")
+Rel(deposit_service, email, "направляет файл со ставками", "SMTP")
+Rel(email, partner_call_center, "доставляет файл со ставками", "SMTP")
+
+' Внутренние взаимодействия
+Rel(call_center, gateway, "запрашивает ставки по депозитам", "REST, SSL")
+Rel(deposit_service, kafka, "сообщение об обновлении ставок", "асинхронно")
+Rel_Up(abs, kafka, "сообщение об обновлении ставок", "асинхронно")
+
+' Внутренние взаимодействия Интернет-банка
+Rel(gateway, deposit_service, "прочие запросы по депозитам",  "REST")
+Rel(gateway, cache, "запрашивает ставки по депозитам", "REST")
+Rel_Up(deposit_service, cache, "обновляет ставки", "REST")
+
+' Хранение данных
+Rel(abs, abs_db, "хранит данные, запускает обработку")
+Rel(deposit_service, abs_db_2, "получает данные (ставки по депозитам)")
+BiRel(abs_db, abs_db_2, "репликация")
+
+@enduml

@@ -1,0 +1,23 @@
+' Диаграмма контекста (C4) для процесса открытия депозитов
+
+@startuml
+
+!include /templates/C4.puml
+!include /templates/C4_Context.puml
+
+Title  Диаграмма контекста (C4) для процесса открытия депозитов
+
+System_Boundary(bank, "Банк 'Стандарт'") {
+    System(standart, "IT-cистема банка")
+}
+System_Boundary(telecom, "Телеком-оператор") {
+    System_Ext(telecom_app, "Система телеком-оператора")
+}
+Person(client, "Клиент банка")
+
+Rel(client, standart, "Просматривает доступные депозиты, подает заявку на депозит")
+Rel(standart, client, "Предлагает индивидуальные условия по депозитам")
+Rel_Right(standart, telecom_app, "Направляет СМС-коды, СМС-оповещения")
+Rel(telecom_app, client, "Передает СМС-коды, СМС-оповещения")
+
+@enduml

@@ -1,0 +1,24 @@
+' Диаграмма контекста (C4) для предоставления сведений о ставках по депозитам
+
+@startuml
+
+!include /templates/C4.puml
+!include /templates/C4_Context.puml
+
+Title  Диаграмма контекста (C4) для предоставления сведений о ставках по депозитам
+
+System_Boundary(bank, "Банк 'Стандарт'") {
+    System(standart, "IT-cистема банка")
+}
+System_Boundary(partner, "Партнерский кол-центр") {
+    System_Ext(partner_app, "Система партнерского кол-центра")
+}
+Person(client, "Клиент банка")
+
+Rel_R(client, standart, "Запрашивает консультацию")
+Rel(client, partner, "Запрашивает консультацию")
+Rel_L(standart, client, "Консультирует")
+Rel(partner, client, "Консультирует")
+Rel(standart, partner_app, "Пересылает данные")
+
+@enduml

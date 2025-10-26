@@ -1,0 +1,57 @@
+' Диаграмма контейнеров (C4) для процесса открытия кредитов
+
+@startuml
+
+!include /templates/C4.puml
+!include /templates/C4_Context.puml
+!include /templates/C4_Container.puml
+
+Title Диаграмма контейнеров (C4) для процесса открытия кредитов
+
+System_Boundary(standart, "IT-cистема банка") {
+    Container(site, "Сайт", "PHP, React.js")
+    Boundary(internet_bank, "Интернет-банк") {
+        Container(gateway, "API-шлюз")
+        Container(credit_service, "Микросервис кредитов", "ASP.NET MVC 4.5, MS SQL")
+    }
+    Container(abs, "АБС", "Delphi, Oracle. Основная логика на PL-SQL")
+    Container(credit_pipe, "Кредитный конвейер", "Camunda, Oracle, Java")
+    Container(scoring, "Система кредитного скоринга", "REST API, Python, Flask, PostgreSQL")
+    ContainerDb(abs_db, "Ведущая БД АБС", "Oracle. Основная логика АБС")
+    ContainerDb(abs_db_2, "Ведомая БД АБС", "Oracle")
+    Container(telecom_bridge, "Шлюз телеком-оператора")
+}
+System_Boundary(telecom, "Телеком-оператор") {
+    System_Ext(telecom_app, "Система телеком-оператора")
+}
+System_Boundary(bki, "Бюро кредитных историй") {
+    System_Ext(bki_app, "Система БКИ")
+}
+
+Person(client, "Клиент банка")
+
+' Внешние взаимодействия
+Rel(client, site, "просматривает доступные кредиты, подает заявку на кредит", "REST, SSL")
+Rel(client, gateway, "просматривает доступные кредиты (в т.ч. предодобренные), подает и подтверждает заявку на кредит", "REST, SSL")
+Rel_Left(telecom_bridge, telecom_app, "направляет СМС-коды, СМС-оповещения")
+Rel(telecom_app, client, "передает СМС-коды, СМС-оповещения")
+Rel(scoring, bki_app, "Запрашивает кредитную историю клиента")
+
+' Внутренние взаимодействия
+Rel(site, gateway, "подает заявку на кредит", "REST, SSL")
+Rel(credit_service, telecom_bridge, "направляет код подтверждения заявки", "REST")
+Rel(credit_service, credit_pipe, "запускает формирование предодобренных заявок", "REST")
+Rel(credit_service, credit_pipe, "запускает одобрение заявки", "REST")
+Rel(abs, telecom_bridge, "направляет оповещение для клиента", "REST")
+Rel(credit_pipe, scoring, "запрашивает кредитный рейтинг","REST")
+Rel(scoring, abs_db_2, "получает данные")
+
+' Хранение данных
+Rel(abs, abs_db, "хранит данные, запускает обработку")
+Rel(credit_service, abs_db_2, "передает данные (заявки на кредиты)")
+BiRel(abs_db, abs_db_2, "репликация")
+
+' Внутренние взаимодействия Интернет-банка
+Rel(gateway, credit_service, "запросы по кредитам",  "REST")
+
+@enduml
